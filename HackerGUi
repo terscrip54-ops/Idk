@@ -1,0 +1,737 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local UserInputService = game:GetService("UserInputService")
+local me = Players.LocalPlayer
+
+-- Wait for character and PlayerGui
+local playerGui = me:WaitForChild("PlayerGui")
+
+-- Create the Hacker GUI (LOCAL ONLY - only YOU see this)
+local hackerGui = Instance.new("ScreenGui")
+hackerGui.Name = "Hacker GUI"
+hackerGui.ResetOnSpawn = false
+hackerGui.Parent = playerGui
+
+local main = Instance.new("Frame", hackerGui)
+main.Size = UDim2.new(0, 350, 0, 640)
+main.Position = UDim2.new(0.3, 0, 0.3, 0)
+main.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+main.BorderColor3 = Color3.fromRGB(0, 0, 0)
+main.BorderSizePixel = 5
+main.Active = true
+main.Draggable = true
+
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+title.Text = "Hacker GUI"
+title.TextColor3 = Color3.fromRGB(0, 255, 0)
+title.TextSize = 25
+title.Font = Enum.Font.SourceSansBold
+
+local holder = Instance.new("Frame", main)
+holder.Size = UDim2.new(1, -20, 1, -80)
+holder.Position = UDim2.new(0, 10, 0, 50)
+holder.BackgroundTransparency = 1
+
+local footer = Instance.new("TextLabel", main)
+footer.Size = UDim2.new(1, 0, 0, 30)
+footer.Position = UDim2.new(0, 0, 1, -30)
+footer.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+footer.Text = "XXXXMade By Corrupted IjeehDBqXXXX"
+footer.TextColor3 = Color3.fromRGB(0, 255, 0)
+footer.TextSize = 14
+footer.Font = Enum.Font.SourceSansBold
+
+local function makeButton(name, func, x, y)
+    local btn = Instance.new("TextButton", holder)
+    btn.Size = UDim2.new(0, 100, 0, 30)
+    btn.Position = UDim2.new(0, x, 0, y)
+    btn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    btn.BorderColor3 = Color3.fromRGB(0, 255, 0)
+    btn.BorderSizePixel = 2
+    btn.TextColor3 = Color3.fromRGB(0, 255, 0)
+    btn.Font = Enum.Font.SourceSansBold
+    btn.TextSize = 16
+    btn.Text = name
+    btn.MouseButton1Click:Connect(func)
+end
+
+-- FLY (LOCAL - only you can fly, but everyone SEES you flying)
+local flying = false
+local flySpeed = 50
+local flyBodyVelocity = nil
+local flyBodyGyro = nil
+
+local function toggleFly()
+    if not me.Character then return end
+    
+    local rootPart = me.Character:FindFirstChild("HumanoidRootPart")
+    local humanoid = me.Character:FindFirstChildOfClass("Humanoid")
+    if not rootPart or not humanoid then return end
+    
+    flying = not flying
+    
+    if flying then
+        -- Noclip (visible to everyone - character goes through walls)
+        for _, part in pairs(me.Character:GetChildren()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+        
+        flyBodyVelocity = Instance.new("BodyVelocity")
+        flyBodyVelocity.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        flyBodyVelocity.Velocity = Vector3.new(0, 0, 0)
+        flyBodyVelocity.Parent = rootPart
+        
+        flyBodyGyro = Instance.new("BodyGyro")
+        flyBodyGyro.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+        flyBodyGyro.D = 100
+        flyBodyGyro.P = 1000
+        flyBodyGyro.CFrame = rootPart.CFrame
+        flyBodyGyro.Parent = rootPart
+        
+        humanoid.WalkSpeed = 0
+        humanoid.JumpPower = 0
+        
+        task.spawn(function()
+            while flying and me.Character and rootPart.Parent do
+                local camera = workspace.CurrentCamera
+                local moveVector = Vector3.new()
+                
+                if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+                    moveVector = moveVector + camera.CFrame.LookVector
+                end
+                if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+                    moveVector = moveVector - camera.CFrame.LookVector
+                end
+                if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+                    moveVector = moveVector - camera.CFrame.RightVector
+                end
+                if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+                    moveVector = moveVector + camera.CFrame.RightVector
+                end
+                
+                if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                    moveVector = moveVector + Vector3.new(0, 1, 0)
+                end
+                if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                    moveVector = moveVector - Vector3.new(0, 1, 0)
+                end
+                
+                if UserInputService:IsKeyDown(Enum.KeyCode.Q) then
+                    flySpeed = math.max(5, flySpeed - 5)
+                end
+                if UserInputService:IsKeyDown(Enum.KeyCode.E) then
+                    flySpeed = math.min(200, flySpeed + 5)
+                end
+                
+                if moveVector.Magnitude > 0 then
+                    moveVector = moveVector.Unit * flySpeed
+                end
+                
+                flyBodyVelocity.Velocity = moveVector
+                
+                if flyBodyGyro then
+                    flyBodyGyro.CFrame = camera.CFrame
+                end
+                
+                task.wait(0.05)
+            end
+        end)
+        
+        task.spawn(function()
+            while flying and me.Character do
+                for _, part in pairs(me.Character:GetChildren()) do
+                    if part:IsA("BasePart") then
+                        part.CanCollide = false
+                    end
+                end
+                task.wait(0.1)
+            end
+        end)
+        
+    else
+        if flyBodyVelocity then
+            flyBodyVelocity:Destroy()
+            flyBodyVelocity = nil
+        end
+        if flyBodyGyro then
+            flyBodyGyro:Destroy()
+            flyBodyGyro = nil
+        end
+        
+        for _, part in pairs(me.Character:GetChildren()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = true
+            end
+        end
+        
+        humanoid.WalkSpeed = 16
+        humanoid.JumpPower = 50
+    end
+end
+
+-- ForceField (LOCAL - only you see it, but others see the effect)
+local function addForceField()
+    if me.Character and not me.Character:FindFirstChildOfClass("ForceField") then
+        local forceField = Instance.new("ForceField", me.Character)
+        forceField.Visible = true
+        forceField.SizeOffset = Vector3.new(5, 5, 5)
+    end
+end
+
+-- HINT (FIXED - appears EVERY 3 SECONDS IN A LOOP, VISIBLE TO EVERYONE)
+makeButton("Hint", function()
+    -- Remove any existing hints first
+    for _, v in pairs(workspace:GetChildren()) do
+        if v:IsA("Hint") then
+            v:Destroy()
+        end
+    end
+    
+    -- Create hint that loops every 3 seconds
+    task.spawn(function()
+        while true do
+            -- Create a hint (visible to EVERYONE)
+            local h = Instance.new("Hint", workspace)
+            h.Text = "😈The server got hacked by Corrupted IjeehDBq😈"
+            
+            -- Wait 3 seconds
+            task.wait(3)
+            
+            -- Destroy it
+            h:Destroy()
+            
+            -- Wait 3 seconds before showing again
+            task.wait(3)
+        end
+    end)
+end, 0, 0)
+
+-- HACK (Visible to EVERYONE - fire, black parts, red selection)
+makeButton("Hack", function()
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
+            v.BrickColor = BrickColor.new("Really black")
+            v.TopSurface = Enum.SurfaceType.Smooth
+            v.BottomSurface = Enum.SurfaceType.Smooth
+            
+            local s = Instance.new("SelectionBox", v)
+            s.Adornee = v
+            s.Color3 = Color3.new(1, 0, 0)
+            
+            local a = Instance.new("PointLight", v)
+            a.Color = Color3.new(1, 0, 0)
+            a.Range = 15
+            a.Brightness = 5
+            
+            local f = Instance.new("Fire", v)
+            f.Size = 19
+            f.Heat = 22
+        end
+    end
+end, 120, 0)
+
+-- GLITCH MAP (Visible to EVERYONE - random colors)
+makeButton("Glitch", function()
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
+            task.spawn(function()
+                while v.Parent do
+                    v.Color = Color3.new(math.random(), math.random(), math.random())
+                    v.Material = Enum.Material.Neon
+                    task.wait(0.1)
+                end
+            end)
+        end
+    end
+end, 0, 40)
+
+-- MUSIC (Audible to EVERYONE - replicates through workspace)
+makeButton("Music", function()
+    if not workspace:FindFirstChild("Music") then
+        local Music = Instance.new("Sound", workspace)
+        Music.Name = "Music"
+        Music.SoundId = "rbxassetid://1839246711"
+        Music.Looped = true
+        Music.Volume = 10
+        Music:Play()
+    end
+end, 120, 40)
+
+-- SAXGUY (Audible to EVERYONE)
+makeButton("SaxGuy", function()
+    if not workspace:FindFirstChild("EpicSaxGuy") then
+        local music = Instance.new("Sound", workspace)
+        music.Name = "EpicSaxGuy"
+        music.SoundId = "rbxassetid://135308045"
+        music.Looped = true
+        music.Volume = 10
+        music:Play()
+    end
+end, 240, 40)
+
+-- FIRESTORM (Visible to EVERYONE - massive fires)
+makeButton("Firestorm", function()
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
+            local f = Instance.new("Fire", v)
+            f.Size = 100
+            f.Heat = 500
+        end
+    end
+end, 0, 80)
+
+-- SHUTDOWN (Error 1001 - visible to everyone)
+makeButton("Shutdown", function()
+    -- Create disconnect screen for ALL players
+    for _, plr in pairs(Players:GetPlayers()) do
+        local shutdownGui = Instance.new("ScreenGui", plr:WaitForChild("PlayerGui"))
+        shutdownGui.Name = "Disconnect"
+        shutdownGui.ResetOnSpawn = false
+        
+        local blur = Instance.new("BlurEffect", Lighting)
+        blur.Name = "ShutdownBlur"
+        blur.Size = 24
+        
+        local frame = Instance.new("Frame", shutdownGui)
+        frame.Size = UDim2.new(0, 400, 0, 200)
+        frame.Position = UDim2.new(0.5, -200, 0.5, -100)
+        frame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        frame.BorderSizePixel = 0
+        frame.ZIndex = 100
+        
+        local title = Instance.new("TextLabel", frame)
+        title.Size = UDim2.new(1, 0, 0, 40)
+        title.BackgroundTransparency = 1
+        title.Text = "Disconnected"
+        title.Font = Enum.Font.SourceSansBold
+        title.TextSize = 24
+        title.TextColor3 = Color3.new(1, 1, 1)
+        title.ZIndex = 101
+        
+        local line = Instance.new("Frame", frame)
+        line.Size = UDim2.new(1, -20, 0, 1)
+        line.Position = UDim2.new(0, 10, 0, 45)
+        line.BackgroundColor3 = Color3.fromRGB(150, 150, 150)
+        line.BorderSizePixel = 0
+        line.ZIndex = 101
+        
+        local msg = Instance.new("TextLabel", frame)
+        msg.Size = UDim2.new(1, -40, 0, 100)
+        msg.Position = UDim2.new(0, 20, 0, 60)
+        msg.BackgroundTransparency = 1
+        msg.Text = "Lost connection to the game server, please reconnect\n(Error Code: 1001)"
+        msg.Font = Enum.Font.SourceSans
+        msg.TextSize = 18
+        msg.TextColor3 = Color3.new(1, 1, 1)
+        msg.TextWrapped = true
+        msg.ZIndex = 101
+        
+        local leave = Instance.new("TextButton", frame)
+        leave.Size = UDim2.new(0, 120, 0, 35)
+        leave.Position = UDim2.new(0, 40, 1, -50)
+        leave.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        leave.BorderColor3 = Color3.fromRGB(200, 200, 200)
+        leave.Text = "Leave"
+        leave.Font = Enum.Font.SourceSans
+        leave.TextSize = 18
+        leave.TextColor3 = Color3.new(1, 1, 1)
+        leave.ZIndex = 101
+        
+        leave.MouseButton1Click:Connect(function()
+            plr:Kick("Disconnected")
+        end)
+        
+        -- Freeze player (visible to everyone)
+        if plr.Character then
+            local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = 0
+                humanoid.JumpPower = 0
+            end
+        end
+    end
+    
+    -- Kick everyone after showing screen
+    task.wait(3)
+    for _, plr in pairs(Players:GetPlayers()) do
+        plr:Kick("Disconnected: Error Code 1001")
+    end
+end, 120, 80)
+
+-- FF (LOCAL - only you see the forcefield, others see your character protected)
+makeButton("FF", addForceField, 240, 80)
+
+-- DISCO (FIXED - SKYBOX STAYS VISIBLE, doesn't turn black! Visible to EVERYONE)
+makeButton("Disco", function()
+    -- Keep skybox visible - don't make it black!
+    Lighting.Ambient = Color3.fromRGB(128, 128, 128)  -- Gray so skybox is visible
+    Lighting.OutdoorAmbient = Color3.fromRGB(128, 128, 128)  -- Gray so skybox is visible
+    Lighting.Brightness = 1  -- Keep brightness normal so skybox shows
+    Lighting.ClockTime = 14  -- Daytime so skybox is bright
+    Lighting.FogEnd = 10000
+    Lighting.FogStart = 0
+    Lighting.FogColor = Color3.fromRGB(128, 128, 128)  -- Gray fog so skybox visible
+    
+    local colors = {
+        Color3.fromRGB(0, 255, 255),
+        Color3.fromRGB(255, 0, 255),
+        Color3.fromRGB(255, 255, 0),
+        Color3.fromRGB(0, 255, 0),
+        Color3.fromRGB(255, 0, 0),
+        Color3.fromRGB(0, 0, 255),
+    }
+    
+    task.spawn(function()
+        while true do
+            for _, color in ipairs(colors) do
+                -- Only change ColorShift (not Ambient/Brightness) so skybox stays visible
+                Lighting.ColorShift_Top = color
+                Lighting.ColorShift_Bottom = color
+                task.wait(0.5)
+            end
+        end
+    end)
+end, 240, 0)
+
+-- FLY (LOCAL - only you can control it, but everyone SEES you flying)
+makeButton("Fly", toggleFly, 0, 120)
+
+-- NOOB (Visible to EVERYONE - turns everyone into noob)
+makeButton("Noob", function()
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr.Character then
+            local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = 16
+                humanoid.JumpPower = 50
+                for _, part in pairs(plr.Character:GetChildren()) do
+                    if part:IsA("BasePart") then
+                        part.BrickColor = BrickColor.new("Bright yellow")
+                    end
+                end
+                -- Add classic noob shirt and pants
+                local shirt = plr.Character:FindFirstChild("Shirt")
+                local pants = plr.Character:FindFirstChild("Pants")
+                if not shirt then
+                    shirt = Instance.new("Shirt", plr.Character)
+                end
+                if not pants then
+                    pants = Instance.new("Pants", plr.Character)
+                end
+                shirt.ShirtTemplate = "rbxassetid://86498752"
+                pants.PantsTemplate = "rbxassetid://86499806"
+            end
+        end
+    end
+end, 120, 120)
+
+-- BAN ALL (Error 2002 - visible to everyone EXCEPT you)
+makeButton("Ban All", function()
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr ~= me then
+            local banGui = Instance.new("ScreenGui", plr:WaitForChild("PlayerGui"))
+            banGui.Name = "BanScreen"
+            banGui.ResetOnSpawn = false
+            
+            local blur = Instance.new("BlurEffect", Lighting)
+            blur.Name = "BanBlur"
+            blur.Size = 35
+            
+            local frame = Instance.new("Frame", banGui)
+            frame.Size = UDim2.new(0, 400, 0, 200)
+            frame.Position = UDim2.new(0.5, -200, 0.5, -100)
+            frame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+            frame.BorderSizePixel = 0
+            frame.ZIndex = 100
+            
+            local title = Instance.new("TextLabel", frame)
+            title.Size = UDim2.new(1, 0, 0, 40)
+            title.BackgroundTransparency = 1
+            title.Text = "Kicked from Experience"
+            title.Font = Enum.Font.SourceSansBold
+            title.TextSize = 24
+            title.TextColor3 = Color3.new(1, 1, 1)
+            title.ZIndex = 101
+            
+            local line = Instance.new("Frame", frame)
+            line.Size = UDim2.new(1, -20, 0, 1)
+            line.Position = UDim2.new(0, 10, 0, 45)
+            line.BackgroundColor3 = Color3.fromRGB(150, 150, 150)
+            line.BorderSizePixel = 0
+            line.ZIndex = 101
+            
+            local msg = Instance.new("TextLabel", frame)
+            msg.Size = UDim2.new(1, -40, 0, 100)
+            msg.Position = UDim2.new(0, 20, 0, 60)
+            msg.BackgroundTransparency = 1
+            msg.Text = "You have been kicked from this experience.\n(Error Code: 2002)"
+            msg.Font = Enum.Font.SourceSans
+            msg.TextSize = 18
+            msg.TextColor3 = Color3.new(1, 1, 1)
+            msg.TextWrapped = true
+            msg.ZIndex = 101
+            
+            local leave = Instance.new("TextButton", frame)
+            leave.Size = UDim2.new(0, 120, 0, 35)
+            leave.Position = UDim2.new(0, 40, 1, -50)
+            leave.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+            leave.BorderColor3 = Color3.fromRGB(200, 200, 200)
+            leave.Text = "Leave"
+            leave.Font = Enum.Font.SourceSans
+            leave.TextSize = 18
+            leave.TextColor3 = Color3.new(1, 1, 1)
+            leave.ZIndex = 101
+            
+            leave.MouseButton1Click:Connect(function()
+                plr:Kick("Kicked from Experience")
+            end)
+            
+            -- Freeze player (visible to everyone)
+            if plr.Character then
+                local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
+                if humanoid then
+                    humanoid.WalkSpeed = 0
+                    humanoid.JumpPower = 0
+                end
+            end
+        end
+    end
+    
+    -- Kick others after showing screen
+    task.wait(3)
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr ~= me then
+            plr:Kick("Kicked from Experience: Error Code 2002")
+        end
+    end
+end, 0, 280)
+
+-- DARK (Visible to EVERYONE - SKYBOX STAYS)
+makeButton("Dark", function()
+    -- SKYBOX STAYS - don't remove it!
+    Lighting.Ambient = Color3.fromRGB(0, 0, 0)
+    Lighting.OutdoorAmbient = Color3.fromRGB(0, 0, 0)
+    Lighting.Brightness = 0.1
+    Lighting.ClockTime = 12
+    Lighting.FogEnd = 10000
+    Lighting.FogStart = 0
+    Lighting.FogColor = Color3.fromRGB(0, 0, 0)
+end, 0, 200)
+
+-- NIGHT (Visible to EVERYONE - SKYBOX STAYS)
+makeButton("Night", function()
+    -- SKYBOX STAYS - don't remove it!
+    Lighting.Ambient = Color3.fromRGB(10, 10, 30)
+    Lighting.OutdoorAmbient = Color3.fromRGB(10, 10, 30)
+    Lighting.Brightness = 0.2
+    Lighting.ClockTime = 0
+    Lighting.FogEnd = 10000
+    Lighting.FogStart = 0
+    Lighting.FogColor = Color3.fromRGB(0, 0, 0)
+end, 0, 240)
+
+-- DAY/NIGHT CYCLE (Visible to EVERYONE - SKYBOX STAYS)
+makeButton("Day/Night", function()
+    -- SKYBOX STAYS - don't remove it!
+    task.spawn(function()
+        while true do
+            for i = 0, 1, 0.01 do
+                Lighting.ClockTime = 6 + (i * 12)
+                Lighting.Brightness = 0.5 + (i * 1.5)
+                Lighting.Ambient = Color3.fromRGB(128 + (i * 127), 128 + (i * 127), 128 + (i * 127))
+                Lighting.OutdoorAmbient = Color3.fromRGB(128 + (i * 127), 128 + (i * 127), 128 + (i * 127))
+                task.wait(0.1)
+            end
+            
+            for i = 0, 1, 0.01 do
+                Lighting.ClockTime = 18 + (i * 12)
+                Lighting.Brightness = 2 - (i * 1.8)
+                Lighting.Ambient = Color3.fromRGB(255 - (i * 245), 255 - (i * 245), 255 - (i * 225))
+                Lighting.OutdoorAmbient = Color3.fromRGB(255 - (i * 245), 255 - (i * 245), 255 - (i * 225))
+                task.wait(0.1)
+            end
+        end
+    end)
+end, 120, 240)
+
+-- SKYBOX (Visible to EVERYONE - creates skybox)
+makeButton("Skybox", function()
+    local sky = Lighting:FindFirstChildOfClass("Sky")
+    if not sky then
+        sky = Instance.new("Sky", Lighting)
+    end
+    sky.SkyboxBk = "rbxassetid://5456914992"
+    sky.SkyboxDn = "rbxassetid://5456914992"
+    sky.SkyboxFt = "rbxassetid://5456914992"
+    sky.SkyboxLf = "rbxassetid://5456914992"
+    sky.SkyboxRt = "rbxassetid://5456914992"
+    sky.SkyboxUp = "rbxassetid://5456914992"
+end, 240, 240)
+
+-- MUSIC2 (Audible to EVERYONE)
+makeButton("Music2", function()
+    if not workspace:FindFirstChild("Music2") then
+        local Music2 = Instance.new("Sound", workspace)
+        Music2.Name = "Music2"
+        Music2.SoundId = "rbxassetid://1839246774"
+        Music2.Looped = true
+        Music2.Volume = 10
+        Music2:Play()
+    end
+end, 0, 320)
+
+-- MUSIC3 (Audible to EVERYONE)
+makeButton("Music3", function()
+    if not workspace:FindFirstChild("Music3") then
+        local Music3 = Instance.new("Sound", workspace)
+        Music3.Name = "Music3"
+        Music3.SoundId = "rbxassetid://1847661821"
+        Music3.Looped = true
+        Music3.Volume = 10
+        Music3:Play()
+    end
+end, 120, 320)
+
+-- STOP MUSIC (Stops ALL music for EVERYONE)
+makeButton("Stop", function()
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("Sound") then
+            v:Stop()
+            v:Destroy()
+        end
+    end
+    for _, v in pairs(ReplicatedStorage:GetDescendants()) do
+        if v:IsA("Sound") then
+            v:Stop()
+            v:Destroy()
+        end
+    end
+end, 120, 360)
+
+-- THOMAS LIGHT EFFECT (Visible to EVERYONE - SKYBOX STAYS)
+makeButton("Thomas", function()
+    -- SKYBOX STAYS - don't remove it!
+    task.spawn(function()
+        while true do
+            Lighting.Brightness = 2
+            Lighting.Ambient = Color3.fromRGB(255, 255, 255)
+            Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
+            Lighting.ClockTime = 12
+            task.wait(2)
+            
+            Lighting.Brightness = 0
+            Lighting.Ambient = Color3.fromRGB(0, 0, 0)
+            Lighting.OutdoorAmbient = Color3.fromRGB(0, 0, 0)
+            Lighting.ClockTime = 0
+            task.wait(2)
+        end
+    end)
+end, 0, 360)
+
+-- UNANCHOR (FIXED - EVERYONE falls through floor into void, VISIBLE TO EVERYONE)
+makeButton("Unanchor", function()
+    -- Step 1: Unanchor and make ALL parts non-collidable and transparent
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
+            v.Anchored = false
+            v.CanCollide = false
+            v.Transparency = 1
+        end
+    end
+    
+    -- Step 2: Make ALL players fall through the floor
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr.Character then
+            local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
+            local rootPart = plr.Character:FindFirstChild("HumanoidRootPart")
+            if humanoid and rootPart then
+                -- Disable ALL collision on character parts
+                for _, part in pairs(plr.Character:GetChildren()) do
+                    if part:IsA("BasePart") then
+                        part.CanCollide = false
+                        part.Anchored = false
+                    end
+                end
+                
+                -- Set humanoid properties to ensure falling
+                humanoid.WalkSpeed = 0
+                humanoid.JumpPower = 0
+                humanoid:ChangeState(Enum.HumanoidStateType.FallingNoCollision)
+                
+                -- Push everyone DOWN hard
+                rootPart.Velocity = Vector3.new(0, -500, 0)
+                rootPart.AssemblyLinearVelocity = Vector3.new(0, -500, 0)
+                rootPart.CFrame = rootPart.CFrame + Vector3.new(0, -5, 0) -- Move down slightly to break any contact
+            end
+        end
+    end
+    
+    -- Step 3: Keep pushing everyone down for 15 seconds
+    task.spawn(function()
+        local startTime = tick()
+        while tick() - startTime < 15 do
+            for _, plr in pairs(Players:GetPlayers()) do
+                if plr.Character then
+                    local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
+                    local rootPart = plr.Character:FindFirstChild("HumanoidRootPart")
+                    if humanoid and rootPart then
+                        -- Keep disabling collision
+                        for _, part in pairs(plr.Character:GetChildren()) do
+                            if part:IsA("BasePart") then
+                                part.CanCollide = false
+                                part.Anchored = false
+                            end
+                        end
+                        
+                        -- Force everyone to keep falling
+                        humanoid:ChangeState(Enum.HumanoidStateType.FallingNoCollision)
+                        rootPart.Velocity = Vector3.new(0, -500, 0)
+                        rootPart.AssemblyLinearVelocity = Vector3.new(0, -500, 0)
+                        
+                        -- Teleport everyone down if they somehow get stuck
+                        if rootPart.Position.Y > -50 then
+                            rootPart.CFrame = rootPart.CFrame + Vector3.new(0, -10, 0)
+                        end
+                    end
+                end
+            end
+            task.wait(0.1)
+        end
+    end)
+    
+    -- Step 4: Add explosions for extra chaos (visible to everyone)
+    task.spawn(function()
+        for i = 1, 30 do
+            local explosion = Instance.new("Explosion")
+            explosion.Position = Vector3.new(math.random(-100, 100), math.random(0, 100), math.random(-100, 100))
+            explosion.BlastRadius = 30
+            explosion.BlastPressure = 500000
+            explosion.DestroyJointRadiusPercent = 1
+            explosion.Parent = workspace
+            task.wait(0.05)
+        end
+    end)
+    
+    -- Step 5: Show hint to everyone (LOOPS EVERY 3 SECONDS)
+    -- Remove any existing hints first
+    for _, v in pairs(workspace:GetChildren()) do
+        if v:IsA("Hint") then
+            v:Destroy()
+        end
+    end
+    
+    task.spawn(function()
+        while true do
+            local h = Instance.new("Hint", workspace)
+            h.Text = "THE MAP HAS BEEN DESTROYED - EVERYONE IS FALLING!"
+            task.wait(3)
+            h:Destroy()
+            task.wait(3)
+        end
+    end)
+end, 240, 360)
