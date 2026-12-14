@@ -183,6 +183,59 @@ local function addForceField()
     end
 end
 
+-- DECAL SPAM (Visible to EVERYONE - spams decal 5456914992 all over map)
+makeButton("Decal", function()
+    -- Spam decal on ALL parts in the map
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
+            -- Add decal to every face of the part
+            local decal = Instance.new("Decal")
+            decal.Texture = "rbxassetid://5456914992"
+            decal.Face = Enum.NormalId.Front
+            decal.Parent = v
+            
+            local decal2 = Instance.new("Decal")
+            decal2.Texture = "rbxassetid://5456914992"
+            decal2.Face = Enum.NormalId.Back
+            decal2.Parent = v
+            
+            local decal3 = Instance.new("Decal")
+            decal3.Texture = "rbxassetid://5456914992"
+            decal3.Face = Enum.NormalId.Left
+            decal3.Parent = v
+            
+            local decal4 = Instance.new("Decal")
+            decal4.Texture = "rbxassetid://5456914992"
+            decal4.Face = Enum.NormalId.Right
+            decal4.Parent = v
+            
+            local decal5 = Instance.new("Decal")
+            decal5.Texture = "rbxassetid://5456914992"
+            decal5.Face = Enum.NormalId.Top
+            decal5.Parent = v
+            
+            local decal6 = Instance.new("Decal")
+            decal6.Texture = "rbxassetid://5456914992"
+            decal6.Face = Enum.NormalId.Bottom
+            decal6.Parent = v
+        end
+    end
+    
+    -- Also spam decals on all players' characters
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr.Character then
+            for _, part in pairs(plr.Character:GetChildren()) do
+                if part:IsA("BasePart") then
+                    local decal = Instance.new("Decal")
+                    decal.Texture = "rbxassetid://5456914992"
+                    decal.Face = Enum.NormalId.Front
+                    decal.Parent = part
+                end
+            end
+        end
+    end
+end, 240, 80)
+
 -- HINT (FIXED - appears EVERY 3 SECONDS IN A LOOP, VISIBLE TO EVERYONE)
 makeButton("Hint", function()
     -- Remove any existing hints first
@@ -728,7 +781,7 @@ makeButton("Unanchor", function()
     task.spawn(function()
         while true do
             local h = Instance.new("Hint", workspace)
-            h.Text = "THE MAP HAS BEEN DESTROYED - EVERYONE IS FALLING!"
+            h.Text = "💀 THE MAP HAS BEEN DESTROYED - EVERYONE IS FALLING! 💀"
             task.wait(3)
             h:Destroy()
             task.wait(3)
