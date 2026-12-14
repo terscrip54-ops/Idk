@@ -183,41 +183,27 @@ local function addForceField()
     end
 end
 
--- DECAL SPAM (Visible to EVERYONE - spams decal 5456914992 all over map)
+-- DECAL SPAM (FE - Visible to EVERYONE, spams decal 5456914992 all over map)
 makeButton("Decal", function()
-    -- Spam decal on ALL parts in the map
+    -- Spam decal on ALL parts in the map (all 6 faces)
     for _, v in pairs(workspace:GetDescendants()) do
         if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
             -- Add decal to every face of the part
-            local decal = Instance.new("Decal")
-            decal.Texture = "rbxassetid://5456914992"
-            decal.Face = Enum.NormalId.Front
-            decal.Parent = v
+            local faces = {
+                Enum.NormalId.Front,
+                Enum.NormalId.Back,
+                Enum.NormalId.Left,
+                Enum.NormalId.Right,
+                Enum.NormalId.Top,
+                Enum.NormalId.Bottom
+            }
             
-            local decal2 = Instance.new("Decal")
-            decal2.Texture = "rbxassetid://5456914992"
-            decal2.Face = Enum.NormalId.Back
-            decal2.Parent = v
-            
-            local decal3 = Instance.new("Decal")
-            decal3.Texture = "rbxassetid://5456914992"
-            decal3.Face = Enum.NormalId.Left
-            decal3.Parent = v
-            
-            local decal4 = Instance.new("Decal")
-            decal4.Texture = "rbxassetid://5456914992"
-            decal4.Face = Enum.NormalId.Right
-            decal4.Parent = v
-            
-            local decal5 = Instance.new("Decal")
-            decal5.Texture = "rbxassetid://5456914992"
-            decal5.Face = Enum.NormalId.Top
-            decal5.Parent = v
-            
-            local decal6 = Instance.new("Decal")
-            decal6.Texture = "rbxassetid://5456914992"
-            decal6.Face = Enum.NormalId.Bottom
-            decal6.Parent = v
+            for _, face in ipairs(faces) do
+                local decal = Instance.new("Decal")
+                decal.Texture = "rbxassetid://5456914992"
+                decal.Face = face
+                decal.Parent = v
+            end
         end
     end
     
@@ -230,13 +216,18 @@ makeButton("Decal", function()
                     decal.Texture = "rbxassetid://5456914992"
                     decal.Face = Enum.NormalId.Front
                     decal.Parent = part
+                    
+                    local decal2 = Instance.new("Decal")
+                    decal2.Texture = "rbxassetid://5456914992"
+                    decal2.Face = Enum.NormalId.Back
+                    decal2.Parent = part
                 end
             end
         end
     end
-end, 240, 80)
+end, 240, 120)
 
--- HINT (FIXED - appears EVERY 3 SECONDS IN A LOOP, VISIBLE TO EVERYONE)
+-- HINT (FE - appears EVERY 3 SECONDS IN A LOOP, VISIBLE TO EVERYONE)
 makeButton("Hint", function()
     -- Remove any existing hints first
     for _, v in pairs(workspace:GetChildren()) do
@@ -264,7 +255,7 @@ makeButton("Hint", function()
     end)
 end, 0, 0)
 
--- HACK (Visible to EVERYONE - fire, black parts, red selection)
+-- HACK (FE - Visible to EVERYONE - fire, black parts, red selection)
 makeButton("Hack", function()
     for _, v in pairs(workspace:GetDescendants()) do
         if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
@@ -288,7 +279,7 @@ makeButton("Hack", function()
     end
 end, 120, 0)
 
--- GLITCH MAP (Visible to EVERYONE - random colors)
+-- GLITCH MAP (FE - Visible to EVERYONE - random colors)
 makeButton("Glitch", function()
     for _, v in pairs(workspace:GetDescendants()) do
         if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
@@ -303,7 +294,7 @@ makeButton("Glitch", function()
     end
 end, 0, 40)
 
--- MUSIC (Audible to EVERYONE - replicates through workspace)
+-- MUSIC (FE - Audible to EVERYONE - replicates through workspace)
 makeButton("Music", function()
     if not workspace:FindFirstChild("Music") then
         local Music = Instance.new("Sound", workspace)
@@ -315,7 +306,7 @@ makeButton("Music", function()
     end
 end, 120, 40)
 
--- SAXGUY (Audible to EVERYONE)
+-- SAXGUY (FE - Audible to EVERYONE)
 makeButton("SaxGuy", function()
     if not workspace:FindFirstChild("EpicSaxGuy") then
         local music = Instance.new("Sound", workspace)
@@ -327,7 +318,7 @@ makeButton("SaxGuy", function()
     end
 end, 240, 40)
 
--- FIRESTORM (Visible to EVERYONE - massive fires)
+-- FIRESTORM (FE - Visible to EVERYONE - massive fires)
 makeButton("Firestorm", function()
     for _, v in pairs(workspace:GetDescendants()) do
         if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
@@ -338,7 +329,7 @@ makeButton("Firestorm", function()
     end
 end, 0, 80)
 
--- SHUTDOWN (Error 1001 - visible to everyone)
+-- SHUTDOWN (FE - Error 1001 - visible to everyone)
 makeButton("Shutdown", function()
     -- Create disconnect screen for ALL players
     for _, plr in pairs(Players:GetPlayers()) do
@@ -419,7 +410,7 @@ end, 120, 80)
 -- FF (LOCAL - only you see the forcefield, others see your character protected)
 makeButton("FF", addForceField, 240, 80)
 
--- DISCO (FIXED - SKYBOX STAYS VISIBLE, doesn't turn black! Visible to EVERYONE)
+-- DISCO (FE - SKYBOX STAYS VISIBLE, doesn't turn black! Visible to EVERYONE)
 makeButton("Disco", function()
     -- Keep skybox visible - don't make it black!
     Lighting.Ambient = Color3.fromRGB(128, 128, 128)  -- Gray so skybox is visible
@@ -454,7 +445,7 @@ end, 240, 0)
 -- FLY (LOCAL - only you can control it, but everyone SEES you flying)
 makeButton("Fly", toggleFly, 0, 120)
 
--- NOOB (Visible to EVERYONE - turns everyone into noob)
+-- NOOB (FE - Visible to EVERYONE - turns everyone into noob)
 makeButton("Noob", function()
     for _, plr in pairs(Players:GetPlayers()) do
         if plr.Character then
@@ -483,7 +474,7 @@ makeButton("Noob", function()
     end
 end, 120, 120)
 
--- BAN ALL (Error 2002 - visible to everyone EXCEPT you)
+-- BAN ALL (FE - Error 2002 - visible to everyone EXCEPT you)
 makeButton("Ban All", function()
     for _, plr in pairs(Players:GetPlayers()) do
         if plr ~= me then
@@ -564,7 +555,7 @@ makeButton("Ban All", function()
     end
 end, 0, 280)
 
--- DARK (Visible to EVERYONE - SKYBOX STAYS)
+-- DARK (FE - Visible to EVERYONE - SKYBOX STAYS)
 makeButton("Dark", function()
     -- SKYBOX STAYS - don't remove it!
     Lighting.Ambient = Color3.fromRGB(0, 0, 0)
@@ -576,7 +567,7 @@ makeButton("Dark", function()
     Lighting.FogColor = Color3.fromRGB(0, 0, 0)
 end, 0, 200)
 
--- NIGHT (Visible to EVERYONE - SKYBOX STAYS)
+-- NIGHT (FE - Visible to EVERYONE - SKYBOX STAYS)
 makeButton("Night", function()
     -- SKYBOX STAYS - don't remove it!
     Lighting.Ambient = Color3.fromRGB(10, 10, 30)
@@ -588,7 +579,7 @@ makeButton("Night", function()
     Lighting.FogColor = Color3.fromRGB(0, 0, 0)
 end, 0, 240)
 
--- DAY/NIGHT CYCLE (Visible to EVERYONE - SKYBOX STAYS)
+-- DAY/NIGHT CYCLE (FE - Visible to EVERYONE - SKYBOX STAYS)
 makeButton("Day/Night", function()
     -- SKYBOX STAYS - don't remove it!
     task.spawn(function()
@@ -612,7 +603,7 @@ makeButton("Day/Night", function()
     end)
 end, 120, 240)
 
--- SKYBOX (Visible to EVERYONE - creates skybox)
+-- SKYBOX (FE - Visible to EVERYONE - creates skybox)
 makeButton("Skybox", function()
     local sky = Lighting:FindFirstChildOfClass("Sky")
     if not sky then
@@ -626,7 +617,7 @@ makeButton("Skybox", function()
     sky.SkyboxUp = "rbxassetid://5456914992"
 end, 240, 240)
 
--- MUSIC2 (Audible to EVERYONE)
+-- MUSIC2 (FE - Audible to EVERYONE)
 makeButton("Music2", function()
     if not workspace:FindFirstChild("Music2") then
         local Music2 = Instance.new("Sound", workspace)
@@ -638,7 +629,7 @@ makeButton("Music2", function()
     end
 end, 0, 320)
 
--- MUSIC3 (Audible to EVERYONE)
+-- MUSIC3 (FE - Audible to EVERYONE)
 makeButton("Music3", function()
     if not workspace:FindFirstChild("Music3") then
         local Music3 = Instance.new("Sound", workspace)
@@ -650,7 +641,7 @@ makeButton("Music3", function()
     end
 end, 120, 320)
 
--- STOP MUSIC (Stops ALL music for EVERYONE)
+-- STOP MUSIC (FE - Stops ALL music for EVERYONE)
 makeButton("Stop", function()
     for _, v in pairs(workspace:GetDescendants()) do
         if v:IsA("Sound") then
@@ -666,7 +657,7 @@ makeButton("Stop", function()
     end
 end, 120, 360)
 
--- THOMAS LIGHT EFFECT (Visible to EVERYONE - SKYBOX STAYS)
+-- THOMAS LIGHT EFFECT (FE - Visible to EVERYONE - SKYBOX STAYS)
 makeButton("Thomas", function()
     -- SKYBOX STAYS - don't remove it!
     task.spawn(function()
@@ -686,7 +677,7 @@ makeButton("Thomas", function()
     end)
 end, 0, 360)
 
--- UNANCHOR (FIXED - EVERYONE falls through floor into void, VISIBLE TO EVERYONE)
+-- UNANCHOR (FE - EVERYONE falls through floor into void, VISIBLE TO EVERYONE)
 makeButton("Unanchor", function()
     -- Step 1: Unanchor and make ALL parts non-collidable and transparent
     for _, v in pairs(workspace:GetDescendants()) do
