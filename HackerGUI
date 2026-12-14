@@ -58,7 +58,7 @@ local function makeButton(name, func, x, y)
     btn.MouseButton1Click:Connect(func)
 end
 
--- FLY (LOCAL - only you can fly, but everyone SEES you flying)
+-- FLY (FE - everyone SEES you flying, only you control it)
 local flying = false
 local flySpeed = 50
 local flyBodyVelocity = nil
@@ -174,7 +174,7 @@ local function toggleFly()
     end
 end
 
--- ForceField (LOCAL - only you see it, but others see the effect)
+-- FORCEFIELD (FE - everyone SEES the forcefield on you)
 local function addForceField()
     if me.Character and not me.Character:FindFirstChildOfClass("ForceField") then
         local forceField = Instance.new("ForceField", me.Character)
@@ -407,7 +407,7 @@ makeButton("Shutdown", function()
     end
 end, 120, 80)
 
--- FF (LOCAL - only you see the forcefield, others see your character protected)
+-- FF (FE - everyone SEES the forcefield on you)
 makeButton("FF", addForceField, 240, 80)
 
 -- DISCO (FE - SKYBOX STAYS VISIBLE, doesn't turn black! Visible to EVERYONE)
@@ -442,7 +442,7 @@ makeButton("Disco", function()
     end)
 end, 240, 0)
 
--- FLY (LOCAL - only you can control it, but everyone SEES you flying)
+-- FLY (FE - everyone SEES you flying, only you control it)
 makeButton("Fly", toggleFly, 0, 120)
 
 -- NOOB (FE - Visible to EVERYONE - turns everyone into noob)
